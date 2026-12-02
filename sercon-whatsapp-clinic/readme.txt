@@ -4,7 +4,7 @@ Tags: whatsapp, clinica, chat, citas, salud
 Requires at least: 5.6
 Tested up to: 6.7
 Requires PHP: 7.2
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 
 Botón flotante de WhatsApp con animación médica y mensaje automático para Clínica Sercon (+51 925 178 210).
@@ -41,6 +41,9 @@ Botón flotante de WhatsApp con animación médica y mensaje automático para Cl
 4. Revisa que la zona horaria en Ajustes › Generales sea "Lima".
 
 == Changelog ==
+
+= 2.1.1 =
+* Logo oficial de Clínica Sercon como imagen del chat (se puede cambiar en Ajustes › Logo / foto).
 
 = 2.1.0 =
 * Nuevo: saludo según la hora ({saludo}).

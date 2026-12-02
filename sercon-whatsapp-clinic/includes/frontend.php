@@ -118,11 +118,11 @@ add_action( 'wp_footer', function () {
 			<div class="swa-head">
 				<svg class="swa-ecg" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20h90l8-14 10 28 10-34 9 30 7-10h166"/></svg>
 				<button type="button" class="swa-back" aria-label="Volver al menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-				<div class="swa-avatar">
+				<div class="swa-avatar<?php echo $o['avatar_url'] ? '' : ' swa-avatar--logo'; ?>">
 					<?php if ( $o['avatar_url'] ) : ?>
 						<img src="<?php echo esc_url( $o['avatar_url'] ); ?>" alt="<?php echo esc_attr( $o['clinic_name'] ); ?>">
 					<?php else : ?>
-						<?php echo sercon_wa_icon_medical(); // phpcs:ignore ?>
+						<img src="<?php echo esc_url( SERCON_WA_URL . 'assets/img/logo-sercon.png' ); ?>" alt="<?php echo esc_attr( $o['clinic_name'] ); ?>" width="48" height="48">
 					<?php endif; ?>
 					<span class="swa-dot <?php echo $open ? 'is-on' : 'is-off'; ?>"></span>
 				</div>

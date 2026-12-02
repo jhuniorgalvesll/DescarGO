@@ -67,6 +67,7 @@
 #sercon-wa .swa-ecg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:swa-ecg 2.6s linear infinite}
 #sercon-wa .swa-avatar{position:relative!important;flex:0 0 48px!important;width:48px!important;height:48px!important;border-radius:50%!important;background:#fff!important;color:var(--p)!important;box-shadow:0 0 0 3px rgba(255,255,255,.35)!important}
 #sercon-wa .swa-avatar img,#sercon-wa .swa-avatar svg{width:100%!important;height:100%!important;max-width:none!important;border-radius:50%!important;object-fit:cover;display:block!important;margin:0!important}
+#sercon-wa .swa-avatar--logo img{object-fit:contain!important;border-radius:0!important;padding:7px!important;background:transparent!important}
 #sercon-wa .swa-dot{position:absolute!important;right:0;bottom:1px;width:13px!important;height:13px!important;border-radius:50%!important;border:2px solid #fff!important}
 #sercon-wa .swa-dot.is-on{background:#2ecc71!important;animation:swa-blink 1.6s infinite}
 #sercon-wa .swa-dot.is-off{background:#f4a62a!important}

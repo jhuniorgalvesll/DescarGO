@@ -125,7 +125,7 @@ function sercon_wa_settings_page() {
 				sercon_wa_row( 'Número de WhatsApp', sercon_wa_text( $o, 'phone' ), 'Con código de país, sin “+” ni espacios. Ej: 51925178210' );
 				sercon_wa_row( 'Nombre de la clínica', sercon_wa_text( $o, 'clinic_name' ) );
 				sercon_wa_row( 'Cargo / subtítulo', sercon_wa_text( $o, 'agent_title' ) );
-				sercon_wa_row( 'Logo / foto (URL)', sercon_wa_text( $o, 'avatar_url', 'url' ), 'Opcional. Si se deja vacío se usa un ícono médico.' );
+				sercon_wa_row( 'Logo / foto (URL)', sercon_wa_text( $o, 'avatar_url', 'url' ), 'Opcional. Si se deja vacío se usa el logo oficial de Clínica Sercon incluido en el plugin.' );
 				sercon_wa_row( 'Texto junto al botón', sercon_wa_text( $o, 'button_text' ) );
 				?>
 			</table>
