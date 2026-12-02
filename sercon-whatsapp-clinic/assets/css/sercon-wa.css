@@ -1,4 +1,4 @@
-/* Sercon WhatsApp Clínica v1.1.0
+/* Sercon WhatsApp Clínica v1.2.0
  * Todas las reglas usan #sercon-wa + !important en las propiedades que los temas
  * de WordPress suelen sobrescribir (botones, inputs), para que el diseño no se rompa. */
 
@@ -33,6 +33,7 @@
 #sercon-wa .swa-icons{position:absolute!important;inset:0!important;display:block!important}
 #sercon-wa .swa-ico{position:absolute!important;top:50%!important;left:50%!important;width:32px!important;height:32px!important;margin:-16px 0 0 -16px!important;opacity:0;animation:swa-swap 9s infinite}
 #sercon-wa .swa-ico svg{width:100%!important;height:100%!important}
+#sercon-wa .swa-ico--wa{width:36px!important;height:36px!important;margin:-18px 0 0 -18px!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
 #sercon-wa .swa-ico--heart{animation-delay:3s}
 #sercon-wa .swa-ico--cross{animation-delay:6s;width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important}
 #sercon-wa.is-active .swa-ico{animation:none;opacity:0}
