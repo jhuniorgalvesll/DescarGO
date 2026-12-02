@@ -53,6 +53,17 @@ function sercon_wa_parse_options( $raw, $o ) {
 	return $items;
 }
 
+/**
+ * Quita emojis del texto que va a WhatsApp (WhatsApp Web los muestra como "�").
+ * Conserva tildes, ñ, ° y * (negrita).
+ */
+function sercon_wa_clean_text( $text ) {
+	$text = preg_replace( '/[\x{1F000}-\x{1FAFF}\x{2190}-\x{21FF}\x{2300}-\x{23FF}\x{2460}-\x{24FF}\x{25A0}-\x{27BF}\x{2900}-\x{297F}\x{2B00}-\x{2BFF}\x{3030}\x{303D}\x{3297}\x{3299}\x{E000}-\x{F8FF}\x{FE00}-\x{FE0F}\x{200D}\x{20E3}\x{E0020}-\x{E007F}\x{FFFD}]/u', '', (string) $text );
+	$text = preg_replace( '/[ \t]{2,}/', ' ', $text );
+	$text = preg_replace( '/ +([,.;:!?])/', '$1', $text );
+	return trim( $text );
+}
+
 function sercon_wa_consent_html( $o ) {
 	$text = esc_html( $o['consent_text'] );
 	if ( $o['privacy_url'] ) {
@@ -319,7 +330,7 @@ add_shortcode( 'sercon_whatsapp', function ( $atts ) {
 		'text' => 'Reservar cita por WhatsApp',
 		'msg'  => 'Hola Clínica Sercon, quisiera reservar una cita.',
 	), $atts, 'sercon_whatsapp' );
-	$url = 'https://wa.me/' . rawurlencode( $o['phone'] ) . '?text=' . rawurlencode( $atts['msg'] );
+	$url = 'https://wa.me/' . rawurlencode( $o['phone'] ) . '?text=' . rawurlencode( sercon_wa_clean_text( $atts['msg'] ) );
 	wp_enqueue_style( 'sercon-wa', SERCON_WA_URL . 'assets/css/sercon-wa.css', array(), SERCON_WA_VERSION );
 	return '<a class="swa-inline-btn" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . sercon_wa_icon_whatsapp() . '<span>' . esc_html( $atts['text'] ) . '</span></a>';
 } );

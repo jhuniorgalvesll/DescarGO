@@ -1,4 +1,4 @@
-/* Sercon WhatsApp Clínica v2.1.0 */
+/* Sercon WhatsApp Clínica v2.1.2 */
 (function () {
 	'use strict';
 
@@ -46,8 +46,24 @@
 		return String(tpl || '').replace(/\{page\}/g, document.title).replace(/\{url\}/g, location.href);
 	}
 
+	/**
+	 * Quita emojis y símbolos gráficos del texto que va a WhatsApp.
+	 * WhatsApp Web / Escritorio no decodifica bien los emojis que llegan por enlace
+	 * wa.me y los muestra como "�". Letras con tilde, ñ, ° y * (negrita) se conservan.
+	 */
+	function cleanText(text) {
+		return String(text || '')
+			.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2460}-\u{24FF}\u{25A0}-\u{27BF}\u{2900}-\u{297F}\u{2B00}-\u{2BFF}\u{3030}\u{303D}\u{3297}\u{3299}\u{E000}-\u{F8FF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}\u{FFFD}]/gu, '')
+			.replace(/[\uD800-\uDFFF]/g, '')      // restos de pares sustitutos sueltos
+			.replace(/[ \t]{2,}/g, ' ')
+			.replace(/ +([,.;:!?])/g, '$1')
+			.replace(/^[ \t]+|[ \t]+$/gm, '')
+			.replace(/\n{3,}/g, '\n\n')
+			.trim();
+	}
+
 	function send(message, labelText) {
-		var url = 'https://wa.me/' + encodeURIComponent(cfg.phone) + '?text=' + encodeURIComponent(message);
+		var url = 'https://wa.me/' + encodeURIComponent(cfg.phone) + '?text=' + encodeURIComponent(cleanText(message));
 		track('whatsapp_click', labelText || 'mensaje libre');
 		store('serconWA_sent', '1');
 		var w = window.open(url, '_blank');
@@ -167,15 +183,15 @@
 
 			var virtual = mode && mode.value === 'virtual';
 			var lines = [
-				'Hola ' + clinic + ' 👋, quiero reservar ' + (virtual ? 'una *consulta virtual (videollamada)*.' : 'una *cita*.'),
+				'Hola ' + clinic + ', quiero reservar ' + (virtual ? 'una *consulta virtual (videollamada)*.' : 'una *cita*.'),
 				'',
-				'👤 *Nombre:* ' + name.value.trim(),
-				'🩺 *Especialidad:* ' + spec.value,
-				'📅 *Fecha preferida:* ' + niceDate(date.value) + (shift ? ' (' + shift.value + ')' : ''),
-				'🏥 *Modalidad:* ' + (virtual ? 'Virtual (videollamada)' : 'Presencial')
+				'*Nombre:* ' + name.value.trim(),
+				'*Especialidad:* ' + spec.value,
+				'*Fecha preferida:* ' + niceDate(date.value) + (shift ? ' (' + shift.value + ')' : ''),
+				'*Modalidad:* ' + (virtual ? 'Virtual (videollamada)' : 'Presencial')
 			];
-			if (note) { lines.push('💬 *Comentario:* ' + note); }
-			lines.push('', '✅ Acepto la Política de Privacidad (Ley N.° 29733).');
+			if (note) { lines.push('*Comentario:* ' + note); }
+			lines.push('', 'Acepto la Política de Privacidad (Ley N.° 29733).');
 			logActivity(virtual ? 'virtual' : 'cita', spec.value);
 			send(lines.join('\n'), (virtual ? 'videoconsulta: ' : 'cita: ') + spec.value);
 		});
@@ -217,7 +233,7 @@
 				var b3 = el('button', 'swa-btn swa-btn--wa', '💬 Avisar por WhatsApp');
 				b3.type = 'button';
 				b3.addEventListener('click', function () {
-					send('🚨 Hola ' + clinic + ', tengo una URGENCIA.\nSíntomas: ' + names.join(', ') + '.\nNecesito atención inmediata.', 'síntomas: urgencia');
+					send('*URGENCIA* - Hola ' + clinic + ', necesito atención inmediata.\n*Síntomas:* ' + names.join(', ') + '.', 'síntomas: urgencia');
 				});
 				acts.appendChild(b3);
 				card.appendChild(acts);

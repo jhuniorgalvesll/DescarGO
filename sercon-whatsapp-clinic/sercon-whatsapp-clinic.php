@@ -3,7 +3,7 @@
  * Plugin Name:       Sercon WhatsApp Clínica
  * Plugin URI:        https://www.clinicasercon.org.pe/
  * Description:       Botón flotante de WhatsApp con animación médica, saludo automático, formulario de citas, videoconsulta, orientación por síntomas, preparación para exámenes, aviso de privacidad (Ley 29733) y mensaje de salida para Clínica Sercon.
- * Version:           2.1.1
+ * Version:           2.1.2
  * Requires at least: 5.6
  * Requires PHP:      7.2
  * Author:            Clínica Sercon
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SERCON_WA_VERSION', '2.1.1' );
+define( 'SERCON_WA_VERSION', '2.1.2' );
 define( 'SERCON_WA_DB', 3 );
 define( 'SERCON_WA_URL', plugin_dir_url( __FILE__ ) );
 define( 'SERCON_WA_DIR', plugin_dir_path( __FILE__ ) );
