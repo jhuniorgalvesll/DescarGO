@@ -3,7 +3,7 @@
  * Plugin Name:       Sercon WhatsApp Clínica
  * Plugin URI:        https://www.clinicasercon.org.pe/
  * Description:       Botón flotante de WhatsApp con animación médica (latido + electrocardiograma), mensaje automático de bienvenida, menú de atención rápida (citas, especialidades, resultados, emergencias) y seguimiento de conversiones para Clínica Sercon.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.6
  * Requires PHP:      7.2
  * Author:            Clínica Sercon
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SERCON_WA_VERSION', '1.0.0' );
+define( 'SERCON_WA_VERSION', '1.1.0' );
 define( 'SERCON_WA_URL', plugin_dir_url( __FILE__ ) );
 define( 'SERCON_WA_OPTION', 'sercon_wa_settings' );
 
@@ -281,7 +281,7 @@ add_action( 'wp_footer', function () {
 					<span><?php echo esc_html( $o['agent_title'] ); ?></span>
 					<em class="swa-status"><?php echo $open ? '● En línea · responde en minutos' : '● Fuera de horario'; ?></em>
 				</div>
-				<button type="button" class="swa-close" aria-label="Cerrar">&times;</button>
+				<button type="button" class="swa-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 			</div>
 
 			<div class="swa-body">

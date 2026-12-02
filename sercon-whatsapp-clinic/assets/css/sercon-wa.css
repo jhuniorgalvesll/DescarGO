@@ -1,99 +1,128 @@
-/* Sercon WhatsApp Clínica v1.0.0 */
-.swa{--p:var(--swa-primary,#0a7cc1);--a:var(--swa-accent,#25d366);--urgent:#e63946;position:fixed;bottom:22px;z-index:999999;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45;color:#1f2d3d}
-.swa *{box-sizing:border-box}
-.swa--right{right:22px}
-.swa--left{left:22px}
+/* Sercon WhatsApp Clínica v1.1.0
+ * Todas las reglas usan #sercon-wa + !important en las propiedades que los temas
+ * de WordPress suelen sobrescribir (botones, inputs), para que el diseño no se rompa. */
 
-/* ---------- Botón flotante ---------- */
-.swa-launch-wrap{display:flex;align-items:center;gap:12px}
-.swa--right .swa-launch-wrap{flex-direction:row}
-.swa--left .swa-launch-wrap{flex-direction:row-reverse}
-.swa-launch{position:relative;width:64px;height:64px;border:0;border-radius:50%;cursor:pointer;padding:0;color:#fff;
-	background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--a) 80%,#fff),var(--a) 70%);
-	box-shadow:0 8px 24px rgba(0,0,0,.22),0 0 0 4px rgba(255,255,255,.9);
-	animation:swa-heartbeat 2.4s ease-in-out infinite;transition:transform .25s}
-.swa-launch:hover{transform:scale(1.08);animation-play-state:paused}
-.swa-launch:focus-visible{outline:3px solid var(--p);outline-offset:4px}
+#sercon-wa{--p:var(--swa-primary,#0a7cc1);--a:var(--swa-accent,#25d366);--urgent:#e63946;--gap:22px;--btn:64px;
+	position:fixed!important;bottom:var(--gap)!important;z-index:2147483000!important;margin:0!important;padding:0!important;
+	font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;font-size:14px!important;line-height:1.45!important;color:#1f2d3d!important;text-align:left!important}
+#sercon-wa *,#sercon-wa *::before,#sercon-wa *::after{box-sizing:border-box!important}
+#sercon-wa.swa--right{right:var(--gap)!important;left:auto!important}
+#sercon-wa.swa--left{left:var(--gap)!important;right:auto!important}
 
-/* Ondas de pulso (latido) */
-.swa-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--a);animation:swa-ring 2.4s ease-out infinite;pointer-events:none}
-.swa-ring--2{animation-delay:1.2s;border-color:var(--p)}
+/* Reset de botones / inputs del tema */
+#sercon-wa button,#sercon-wa input{margin:0!important;min-width:0!important;min-height:0!important;max-width:none!important;float:none!important;
+	text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important;text-decoration:none!important;font-family:inherit!important;
+	-webkit-appearance:none!important;appearance:none!important;outline-offset:2px}
+#sercon-wa button{background-image:none!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+#sercon-wa button svg{display:block!important;pointer-events:none}
 
-/* Íconos rotativos: WhatsApp → corazón con ECG → cruz médica */
-.swa-icons{position:absolute;inset:0;display:grid;place-items:center}
-.swa-ico{position:absolute;width:34px;height:34px;display:grid;place-items:center;opacity:0;animation:swa-swap 9s infinite}
-.swa-ico svg{width:100%;height:100%}
-.swa-ico--wa{animation-delay:0s}
-.swa-ico--heart{animation-delay:3s;width:32px;height:32px}
-.swa-ico--heart path:first-child{color:#fff}
-.swa-ico--cross{animation-delay:6s;width:28px;height:28px}
-.swa.is-active .swa-ico{animation:none;opacity:0}
-.swa.is-active .swa-ico--wa{opacity:1}
+/* ================= Botón flotante ================= */
+#sercon-wa .swa-launch-wrap{display:flex!important;align-items:center!important;gap:12px!important}
+#sercon-wa.swa--left .swa-launch-wrap{flex-direction:row-reverse!important}
 
-.swa-badge{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--urgent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;animation:swa-pop .5s cubic-bezier(.3,1.6,.6,1) both;animation-delay:1.5s}
-.swa.is-seen .swa-badge{display:none}
+#sercon-wa .swa-launch{position:relative!important;display:block!important;flex:0 0 var(--btn)!important;width:var(--btn)!important;height:var(--btn)!important;
+	padding:0!important;border:3px solid #fff!important;border-radius:50%!important;color:#fff!important;line-height:1!important;
+	background:var(--a)!important;background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(0,0,0,.08))!important;
+	box-shadow:0 10px 26px rgba(0,0,0,.22)!important;animation:swa-heartbeat 2.4s ease-in-out infinite;transition:transform .25s}
+#sercon-wa .swa-launch:hover,#sercon-wa .swa-launch:focus{background:var(--a)!important;background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(0,0,0,.08))!important;color:#fff!important;transform:scale(1.07);animation-play-state:paused}
+#sercon-wa .swa-launch:focus-visible{outline:3px solid var(--p)!important}
 
-.swa-label{background:#fff;color:var(--p);font-weight:600;padding:9px 14px;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.14);white-space:nowrap;position:relative;animation:swa-slide-in .6s ease both .8s, swa-float 3s ease-in-out infinite 1.4s;cursor:pointer}
-.swa-label::before{content:"🩺";margin-right:6px}
-.swa.is-active .swa-label{animation:none;opacity:0;pointer-events:none;transform:translateY(6px);transition:.3s}
+#sercon-wa .swa-ring{position:absolute!important;inset:-3px!important;border-radius:50%!important;border:2px solid var(--a)!important;animation:swa-ring 2.4s ease-out infinite;pointer-events:none}
+#sercon-wa .swa-ring--2{animation-delay:1.2s;border-color:var(--p)!important}
 
-/* ---------- Panel ---------- */
-.swa-panel{position:absolute;bottom:84px;width:360px;max-width:calc(100vw - 32px);background:#fff;border-radius:18px;overflow:hidden;
-	box-shadow:0 18px 50px rgba(10,40,80,.28);opacity:0;visibility:hidden;transform:translateY(20px) scale(.96);transform-origin:bottom right;
+#sercon-wa .swa-icons{position:absolute!important;inset:0!important;display:block!important}
+#sercon-wa .swa-ico{position:absolute!important;top:50%!important;left:50%!important;width:32px!important;height:32px!important;margin:-16px 0 0 -16px!important;opacity:0;animation:swa-swap 9s infinite}
+#sercon-wa .swa-ico svg{width:100%!important;height:100%!important}
+#sercon-wa .swa-ico--heart{animation-delay:3s}
+#sercon-wa .swa-ico--cross{animation-delay:6s;width:26px!important;height:26px!important;margin:-13px 0 0 -13px!important}
+#sercon-wa.is-active .swa-ico{animation:none;opacity:0}
+#sercon-wa.is-active .swa-ico--wa{opacity:1}
+
+#sercon-wa .swa-badge{position:absolute!important;top:-6px!important;right:-6px!important;width:22px!important;height:22px!important;border-radius:50%!important;
+	background:var(--urgent)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:18px!important;text-align:center!important;
+	border:2px solid #fff!important;animation:swa-pop .5s cubic-bezier(.3,1.6,.6,1) both 1.5s}
+#sercon-wa.is-seen .swa-badge{display:none!important}
+
+#sercon-wa .swa-label{display:block;background:#fff!important;color:var(--p)!important;font-weight:600!important;font-size:14px!important;padding:9px 14px!important;border-radius:22px!important;
+	box-shadow:0 6px 20px rgba(0,0,0,.14)!important;white-space:nowrap!important;cursor:pointer;animation:swa-slide-in .6s ease both .8s,swa-float 3s ease-in-out infinite 1.4s}
+#sercon-wa .swa-label::before{content:"🩺";margin-right:6px}
+#sercon-wa.is-active .swa-label{animation:none;opacity:0;visibility:hidden;transition:opacity .2s}
+
+/* ================= Panel ================= */
+#sercon-wa .swa-panel{position:absolute!important;bottom:calc(var(--btn) + 16px)!important;width:370px!important;max-width:calc(100vw - 2 * var(--gap))!important;
+	display:flex!important;flex-direction:column!important;max-height:min(620px,calc(100vh - var(--btn) - 60px))!important;max-height:min(620px,calc(100dvh - var(--btn) - 60px))!important;
+	background:#fff!important;border-radius:20px!important;overflow:hidden!important;box-shadow:0 20px 50px rgba(10,40,80,.28)!important;
+	opacity:0;visibility:hidden;transform:translateY(20px) scale(.96);transform-origin:bottom right;
 	transition:opacity .3s,transform .35s cubic-bezier(.2,1.2,.4,1),visibility .3s}
-.swa--right .swa-panel{right:0}
-.swa--left .swa-panel{left:0;transform-origin:bottom left}
-.swa.is-active .swa-panel{opacity:1;visibility:visible;transform:none}
+#sercon-wa.swa--right .swa-panel{right:0!important;left:auto!important}
+#sercon-wa.swa--left .swa-panel{left:0!important;right:auto!important;transform-origin:bottom left}
+#sercon-wa.is-active .swa-panel{opacity:1;visibility:visible;transform:none}
 
-.swa-head{position:relative;display:flex;align-items:center;gap:12px;padding:18px 16px 16px;color:#fff;background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 60%,#00b4a0));overflow:hidden}
-.swa-ecg{position:absolute;left:0;right:0;bottom:4px;width:100%;height:34px;opacity:.35}
-.swa-ecg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:swa-ecg 2.6s linear infinite}
-.swa-avatar{position:relative;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--p);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-.swa-avatar img,.swa-avatar svg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.swa-dot{position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;border:2px solid #fff}
-.swa-dot.is-on{background:#2ecc71;animation:swa-blink 1.6s infinite}
-.swa-dot.is-off{background:#f4a62a}
-.swa-head-text{position:relative;display:flex;flex-direction:column;min-width:0}
-.swa-head-text strong{font-size:16px}
-.swa-head-text span{font-size:12.5px;opacity:.92}
-.swa-status{font-style:normal;font-size:11.5px;opacity:.9;margin-top:2px}
-.swa-close{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.18);border:0;color:#fff;width:28px;height:28px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
-.swa-close:hover{background:rgba(255,255,255,.32);transform:rotate(90deg)}
+/* Cabecera */
+#sercon-wa .swa-head{position:relative!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:12px!important;padding:18px 52px 20px 16px!important;
+	color:#fff!important;background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 55%,#00b4a0))!important;overflow:hidden!important}
+#sercon-wa .swa-ecg{position:absolute!important;left:0;right:0;bottom:2px;width:100%!important;height:30px!important;opacity:.3;pointer-events:none}
+#sercon-wa .swa-ecg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:swa-ecg 2.6s linear infinite}
+#sercon-wa .swa-avatar{position:relative!important;flex:0 0 48px!important;width:48px!important;height:48px!important;border-radius:50%!important;background:#fff!important;color:var(--p)!important;box-shadow:0 0 0 3px rgba(255,255,255,.35)!important}
+#sercon-wa .swa-avatar img,#sercon-wa .swa-avatar svg{width:100%!important;height:100%!important;max-width:none!important;border-radius:50%!important;object-fit:cover;display:block!important;margin:0!important}
+#sercon-wa .swa-dot{position:absolute!important;right:0;bottom:1px;width:13px!important;height:13px!important;border-radius:50%!important;border:2px solid #fff!important}
+#sercon-wa .swa-dot.is-on{background:#2ecc71!important;animation:swa-blink 1.6s infinite}
+#sercon-wa .swa-dot.is-off{background:#f4a62a!important}
+#sercon-wa .swa-head-text{position:relative;display:flex!important;flex-direction:column!important;min-width:0;line-height:1.3!important}
+#sercon-wa .swa-head-text strong{font-size:16px!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sercon-wa .swa-head-text span{font-size:12.5px!important;opacity:.92;color:#fff!important}
+#sercon-wa .swa-status{font-style:normal!important;font-size:11.5px!important;opacity:.95;margin-top:3px;color:#fff!important}
 
-.swa-body{padding:16px;max-height:52vh;overflow-y:auto;background:#eef4f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M26 22h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%230a7cc1' fill-opacity='.04'/%3E%3C/svg%3E")}
-.swa-typing{display:inline-flex;gap:4px;background:#fff;padding:12px 14px;border-radius:4px 14px 14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.swa-typing span{width:7px;height:7px;border-radius:50%;background:#9fb2c3;animation:swa-typing 1s infinite}
-.swa-typing span:nth-child(2){animation-delay:.15s}
-.swa-typing span:nth-child(3){animation-delay:.3s}
-.swa-msg{display:none;position:relative;background:#fff;padding:10px 14px 18px;border-radius:4px 14px 14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08);max-width:92%;margin-bottom:10px;animation:swa-pop .35s ease both}
-.swa-msg time{position:absolute;right:10px;bottom:4px;font-size:10.5px;color:#8a99a8}
-.swa-msg--note{background:#fff8e6;border-left:3px solid #f4a62a;padding-bottom:10px;font-size:13px}
-.swa-options{display:none;flex-direction:column;gap:8px;margin-top:4px}
-.swa-opt{text-align:left;background:#fff;border:1.5px solid color-mix(in srgb,var(--p) 35%,#fff);color:var(--p);font-weight:600;font-size:13.5px;padding:10px 14px;border-radius:12px;cursor:pointer;
-	opacity:0;animation:swa-slide-in .4s ease both;animation-delay:calc(var(--i) * 90ms);transition:background .2s,color .2s,transform .2s}
-.swa-opt:hover,.swa-opt:focus-visible{background:var(--p);color:#fff;transform:translateX(4px)}
-.swa-opt--urgent{border-color:var(--urgent);color:var(--urgent)}
-.swa-opt--urgent:hover,.swa-opt--urgent:focus-visible{background:var(--urgent);color:#fff}
-.swa.is-ready .swa-typing{display:none}
-.swa.is-ready .swa-msg{display:block}
-.swa.is-ready .swa-options{display:flex}
+#sercon-wa .swa-close{position:absolute!important;top:12px!important;right:12px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+	width:32px!important;height:32px!important;padding:0!important;border:0!important;border-radius:50%!important;
+	background:rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important;line-height:1!important;font-size:0!important;transition:background .2s,transform .25s}
+#sercon-wa .swa-close svg{width:16px!important;height:16px!important}
+#sercon-wa .swa-close:hover,#sercon-wa .swa-close:focus{background:rgba(255,255,255,.35)!important;color:#fff!important;transform:rotate(90deg)}
+#sercon-wa .swa-close:focus-visible{outline:2px solid #fff!important}
 
-.swa-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e3eaf0;background:#fff;margin:0}
-.swa-input{flex:1;border:1px solid #d5dee6;border-radius:22px;padding:10px 14px;font-size:14px;outline:0;color:#1f2d3d;background:#fff;min-width:0}
-.swa-input:focus{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
-.swa-send{flex:0 0 42px;height:42px;border:0;border-radius:50%;background:var(--a);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .2s}
-.swa-send svg{width:20px;height:20px}
-.swa-send:hover{transform:scale(1.1) rotate(-10deg)}
-.swa-legal{text-align:center;font-size:11px;color:#8a99a8;padding:0 0 8px;background:#fff}
+/* Cuerpo */
+#sercon-wa .swa-body{flex:1 1 auto!important;min-height:0!important;padding:16px!important;overflow-y:auto!important;overscroll-behavior:contain;
+	background:#eef4f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M26 22h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%230a7cc1' fill-opacity='.04'/%3E%3C/svg%3E")!important}
+#sercon-wa .swa-typing{display:inline-flex;gap:4px;background:#fff;padding:12px 14px;border-radius:4px 14px 14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#sercon-wa .swa-typing span{width:7px;height:7px;border-radius:50%;background:#9fb2c3;animation:swa-typing 1s infinite}
+#sercon-wa .swa-typing span:nth-child(2){animation-delay:.15s}
+#sercon-wa .swa-typing span:nth-child(3){animation-delay:.3s}
+#sercon-wa .swa-msg{display:none;position:relative;background:#fff;padding:10px 14px 20px;border-radius:4px 14px 14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08);max-width:92%;margin:0 0 10px;font-size:14px;color:#1f2d3d;animation:swa-pop .35s ease both;word-wrap:break-word}
+#sercon-wa .swa-msg time{position:absolute;right:10px;bottom:4px;font-size:10.5px;color:#8a99a8}
+#sercon-wa .swa-msg--note{background:#fff8e6;border-left:3px solid #f4a62a;padding-bottom:10px;font-size:13px}
 
-/* ---------- Shortcode ---------- */
-.swa-inline-btn{display:inline-flex;align-items:center;gap:10px;background:var(--swa-accent,#25d366);color:#fff!important;text-decoration:none!important;font-weight:600;padding:12px 22px;border-radius:30px;box-shadow:0 6px 18px rgba(37,211,102,.35);transition:transform .2s,box-shadow .2s}
-.swa-inline-btn svg{width:22px;height:22px}
+#sercon-wa .swa-options{display:none;flex-direction:column;gap:8px;margin-top:4px}
+#sercon-wa .swa-opt{display:block!important;width:100%!important;height:auto!important;text-align:left!important;padding:11px 14px!important;
+	background:#fff!important;color:var(--p)!important;border:1.5px solid color-mix(in srgb,var(--p) 30%,#fff)!important;border-radius:12px!important;
+	font-size:14px!important;font-weight:600!important;line-height:1.3!important;box-shadow:none!important;white-space:normal!important;
+	opacity:0;animation:swa-slide-in .4s ease both;animation-delay:calc(var(--i) * 90ms);transition:background .2s,color .2s,transform .2s,border-color .2s}
+#sercon-wa .swa-opt:hover,#sercon-wa .swa-opt:focus{background:var(--p)!important;color:#fff!important;border-color:var(--p)!important;transform:translateX(4px)}
+#sercon-wa .swa-opt--urgent{color:var(--urgent)!important;border-color:var(--urgent)!important;background:#fff5f5!important}
+#sercon-wa .swa-opt--urgent:hover,#sercon-wa .swa-opt--urgent:focus{background:var(--urgent)!important;color:#fff!important;border-color:var(--urgent)!important}
+#sercon-wa.is-ready .swa-typing{display:none}
+#sercon-wa.is-ready .swa-msg{display:block}
+#sercon-wa.is-ready .swa-options{display:flex}
+
+/* Pie: campo + enviar */
+#sercon-wa .swa-foot{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;margin:0!important;border:0!important;border-top:1px solid #e3eaf0!important;background:#fff!important}
+#sercon-wa .swa-input{flex:1 1 auto!important;width:auto!important;height:44px!important;padding:0 16px!important;border:1px solid #d5dee6!important;border-radius:22px!important;
+	background:#f7fafc!important;color:#1f2d3d!important;font-size:16px!important;line-height:44px!important;box-shadow:none!important;outline:0!important}
+#sercon-wa .swa-input::placeholder{color:#8a99a8!important;opacity:1}
+#sercon-wa .swa-input:focus{border-color:var(--p)!important;background:#fff!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)!important}
+#sercon-wa .swa-send{flex:0 0 44px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;
+	padding:0!important;border:0!important;border-radius:50%!important;background:var(--a)!important;color:#fff!important;box-shadow:0 4px 12px rgba(37,211,102,.35)!important;line-height:1!important;transition:transform .2s}
+#sercon-wa .swa-send svg{width:20px!important;height:20px!important;margin-left:2px!important}
+#sercon-wa .swa-send:hover,#sercon-wa .swa-send:focus{background:var(--a)!important;color:#fff!important;transform:scale(1.08)}
+#sercon-wa .swa-legal{flex:0 0 auto!important;text-align:center!important;font-size:11px!important;color:#8a99a8!important;padding:0 12px 10px!important;background:#fff!important}
+
+/* ================= Shortcode ================= */
+.swa-inline-btn{display:inline-flex!important;align-items:center;gap:10px;background:var(--swa-accent,#25d366)!important;color:#fff!important;text-decoration:none!important;font-weight:600;padding:12px 22px!important;border-radius:30px!important;box-shadow:0 6px 18px rgba(37,211,102,.35);transition:transform .2s,box-shadow .2s}
+.swa-inline-btn svg{width:22px;height:22px;flex:0 0 22px}
 .swa-inline-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(37,211,102,.45)}
 
-/* ---------- Animaciones ---------- */
-@keyframes swa-heartbeat{0%,40%,100%{transform:scale(1)}8%{transform:scale(1.12)}16%{transform:scale(.98)}24%{transform:scale(1.08)}}
-@keyframes swa-ring{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.85);opacity:0}}
+/* ================= Animaciones ================= */
+@keyframes swa-heartbeat{0%,40%,100%{transform:scale(1)}8%{transform:scale(1.1)}16%{transform:scale(.98)}24%{transform:scale(1.06)}}
+@keyframes swa-ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
 @keyframes swa-swap{0%{opacity:0;transform:scale(.4) rotate(-30deg)}4%,30%{opacity:1;transform:none}34%,100%{opacity:0;transform:scale(.4) rotate(30deg)}}
 @keyframes swa-ecg{0%{stroke-dashoffset:420}70%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}
 @keyframes swa-typing{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
@@ -102,16 +131,39 @@
 @keyframes swa-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes swa-blink{0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,.7)}50%{box-shadow:0 0 0 5px rgba(46,204,113,0)}}
 
-/* ---------- Responsive ---------- */
-@media (max-width:767px){
-	.swa{bottom:16px}.swa--right{right:16px}.swa--left{left:16px}
-	.swa-launch{width:58px;height:58px}
-	.swa-label{display:none}
-	.swa-panel{bottom:76px;width:calc(100vw - 32px)}
-	.swa--no-mobile{display:none!important}
+/* ================= Responsive ================= */
+/* Tablet */
+@media (max-width:1024px){#sercon-wa{--gap:18px}}
+
+/* Móvil: el chat se abre como hoja inferior a todo el ancho */
+@media (max-width:600px){
+	#sercon-wa{--gap:14px;--btn:58px}
+	#sercon-wa .swa-label{display:none!important}
+	#sercon-wa .swa-panel{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(var(--btn) + var(--gap) + 12px)!important;width:auto!important;max-width:none!important;
+		max-height:calc(100vh - var(--btn) - var(--gap) - 40px)!important;max-height:calc(100dvh - var(--btn) - var(--gap) - 40px)!important;border-radius:18px!important}
+	#sercon-wa.swa--left .swa-panel,#sercon-wa.swa--right .swa-panel{left:8px!important;right:8px!important}
+	#sercon-wa .swa-head{padding:14px 50px 16px 14px!important}
+	#sercon-wa .swa-body{padding:12px!important}
+	#sercon-wa .swa-opt{padding:12px 14px!important}
+	#sercon-wa .swa-no-mobile{display:none!important}
+	#sercon-wa.swa--no-mobile{display:none!important}
 }
-@media (min-width:768px){.swa--no-desktop{display:none!important}}
+/* Móviles pequeños (≤360px) */
+@media (max-width:360px){
+	#sercon-wa{--btn:54px}
+	#sercon-wa .swa-avatar{flex-basis:40px!important;width:40px!important;height:40px!important}
+	#sercon-wa .swa-head-text strong{font-size:15px!important}
+	#sercon-wa .swa-opt{font-size:13px!important}
+}
+/* Pantallas bajas (móvil horizontal) */
+@media (max-height:520px){
+	#sercon-wa .swa-ecg,#sercon-wa .swa-legal{display:none!important}
+	#sercon-wa .swa-head{padding-top:10px!important;padding-bottom:10px!important}
+	#sercon-wa.is-ready .swa-options{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (min-width:601px){#sercon-wa.swa--no-desktop{display:none!important}}
+
 @media (prefers-reduced-motion:reduce){
-	.swa *,.swa *::before{animation:none!important;transition:none!important}
-	.swa-ico--wa,.swa-opt{opacity:1}
+	#sercon-wa *,#sercon-wa *::before{animation:none!important;transition:none!important}
+	#sercon-wa .swa-ico--wa,#sercon-wa .swa-opt{opacity:1!important}
 }
