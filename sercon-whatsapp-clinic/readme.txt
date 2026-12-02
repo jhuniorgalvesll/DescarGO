@@ -4,7 +4,7 @@ Tags: whatsapp, clinica, chat, citas, salud
 Requires at least: 5.6
 Tested up to: 6.7
 Requires PHP: 7.2
-Stable tag: 1.2.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 
 Botón flotante de WhatsApp con animación médica y mensaje automático para Clínica Sercon (+51 925 178 210).
@@ -20,6 +20,12 @@ Botón flotante de WhatsApp con animación médica y mensaje automático para Cl
 * Horario de atención: muestra "En línea" o "Fuera de horario" con mensaje personalizado.
 * Colores, textos, posición (izquierda/derecha) y dispositivos configurables.
 * Medición de conversiones: GA4 (gtag), Google Tag Manager (dataLayer) y Meta Pixel (evento Contact).
+* Formulario de cita: nombre, especialidad, fecha, turno, modalidad y comentario. El mensaje llega ordenado a WhatsApp.
+* Consulta virtual (videollamada) desde el mismo formulario.
+* Orientación por síntomas: sugiere la especialidad; los síntomas graves muestran alerta de Emergencia con SAMU 106.
+* Preparación para exámenes: indicaciones por examen y botón para agendarlo.
+* Casilla obligatoria de Política de Privacidad (Ley N.° 29733).
+* Mensaje de salida "¿Te ayudamos a reservar tu cita?" (una vez por sesión).
 * Shortcode: [sercon_whatsapp text="Reservar cita" msg="Hola, quiero una cita"]
 * Accesible (teclado, ESC, aria) y respeta "reducir movimiento".
 
@@ -31,6 +37,15 @@ Botón flotante de WhatsApp con animación médica y mensaje automático para Cl
 4. Revisa que la zona horaria en Ajustes › Generales sea "Lima".
 
 == Changelog ==
+
+= 2.0.0 =
+* Nuevo: formulario de cita con mensaje ordenado.
+* Nuevo: consulta virtual (videollamada).
+* Nuevo: orientación por síntomas con alerta de emergencia.
+* Nuevo: preparación para exámenes.
+* Nuevo: casilla de Política de Privacidad (Ley N.° 29733).
+* Nuevo: mensaje de salida.
+* Las opciones del menú aceptan acciones: #cita, #virtual, #sintomas, #examenes. Al actualizar desde 1.x se agregan automáticamente.
 
 = 1.2.0 =
 * Botón flotante y shortcode con el logotipo oficial de WhatsApp (más grande y centrado).
