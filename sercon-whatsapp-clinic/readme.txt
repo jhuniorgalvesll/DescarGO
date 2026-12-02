@@ -4,7 +4,7 @@ Tags: whatsapp, clinica, chat, citas, salud
 Requires at least: 5.6
 Tested up to: 6.7
 Requires PHP: 7.2
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 
 Botón flotante de WhatsApp con animación médica y mensaje automático para Clínica Sercon (+51 925 178 210).
@@ -26,6 +26,10 @@ Botón flotante de WhatsApp con animación médica y mensaje automático para Cl
 * Preparación para exámenes: indicaciones por examen y botón para agendarlo.
 * Casilla obligatoria de Política de Privacidad (Ley N.° 29733).
 * Mensaje de salida "¿Te ayudamos a reservar tu cita?" (una vez por sesión).
+* Saludo según la hora: "¡Buenos días! ☀️", "¡Buenas tardes! 🌤️" o "¡Buenas noches! 🌙".
+* Avisos de actividad real y anónima: "🗓️ Alguien solicitó una cita en Pediatría · hace 12 min" y total semanal. Solo se guarda tipo, especialidad y hora.
+* Calificación y opiniones de Google dentro del chat (solo datos reales que ingresa la clínica).
+* Sacudida suave del botón cuando el visitante no interactúa (máx. 3 veces).
 * Shortcode: [sercon_whatsapp text="Reservar cita" msg="Hola, quiero una cita"]
 * Accesible (teclado, ESC, aria) y respeta "reducir movimiento".
 
@@ -37,6 +41,12 @@ Botón flotante de WhatsApp con animación médica y mensaje automático para Cl
 4. Revisa que la zona horaria en Ajustes › Generales sea "Lima".
 
 == Changelog ==
+
+= 2.1.0 =
+* Nuevo: saludo según la hora ({saludo}).
+* Nuevo: avisos de actividad real y anónima.
+* Nuevo: calificación y opiniones de Google.
+* Nuevo: sacudida del botón por inactividad.
 
 = 2.0.0 =
 * Nuevo: formulario de cita con mensaje ordenado.

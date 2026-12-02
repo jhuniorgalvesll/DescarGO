@@ -3,7 +3,7 @@
  * Plugin Name:       Sercon WhatsApp Clínica
  * Plugin URI:        https://www.clinicasercon.org.pe/
  * Description:       Botón flotante de WhatsApp con animación médica, saludo automático, formulario de citas, videoconsulta, orientación por síntomas, preparación para exámenes, aviso de privacidad (Ley 29733) y mensaje de salida para Clínica Sercon.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 5.6
  * Requires PHP:      7.2
  * Author:            Clínica Sercon
@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SERCON_WA_VERSION', '2.0.0' );
-define( 'SERCON_WA_DB', 2 );
+define( 'SERCON_WA_VERSION', '2.1.0' );
+define( 'SERCON_WA_DB', 3 );
 define( 'SERCON_WA_URL', plugin_dir_url( __FILE__ ) );
 define( 'SERCON_WA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SERCON_WA_OPTION', 'sercon_wa_settings' );
@@ -31,7 +31,7 @@ function sercon_wa_defaults() {
 		'clinic_name'     => 'Clínica Sercon',
 		'agent_title'     => 'Asesora de Atención al Paciente',
 		'avatar_url'      => '',
-		'greeting'        => "¡Hola! 👋 Bienvenido(a) a Clínica Sercon.\nSoy tu asesora virtual. ¿En qué podemos ayudarte hoy? 🩺",
+		'greeting'        => "{saludo} 👋 Bienvenido(a) a Clínica Sercon.\nSoy tu asesora virtual. ¿En qué podemos ayudarte hoy? 🩺",
 		'default_msg'     => 'Hola Clínica Sercon, quisiera información. (Escribo desde: {page})',
 		'options'         => sercon_wa_default_options(),
 		'button_text'     => '¿Necesitas una cita?',
@@ -69,6 +69,21 @@ function sercon_wa_defaults() {
 		'exit_title'      => '¿Te ayudamos a reservar tu cita?',
 		'exit_text'       => 'Antes de irte, déjanos ayudarte. Te atendemos por WhatsApp en minutos, sin colas ni llamadas.',
 		'exit_button'     => 'Sí, reservar mi cita',
+
+		// Avisos de actividad real (anónimos).
+		'activity_enabled'  => 1,
+		'activity_hours'    => 48,
+		'activity_min_week' => 5,
+
+		// Opiniones de Google (solo datos reales).
+		'rating'          => '',
+		'rating_count'    => '',
+		'reviews_url'     => '',
+		'reviews'         => '',
+
+		// Sacudida del botón por inactividad.
+		'nudge_enabled'   => 1,
+		'nudge_delay'     => 25,
 	);
 }
 
@@ -97,16 +112,24 @@ register_activation_hook( __FILE__, function () {
  * síntomas, exámenes) conservando las opciones personalizadas.
  */
 add_action( 'plugins_loaded', function () {
-	if ( (int) get_option( 'sercon_wa_db', 1 ) >= SERCON_WA_DB ) {
+	$db = (int) get_option( 'sercon_wa_db', 1 );
+	if ( $db >= SERCON_WA_DB ) {
 		return;
 	}
 	$opts = get_option( SERCON_WA_OPTION );
-	if ( is_array( $opts ) && ! empty( $opts['options'] ) && false === strpos( $opts['options'], '#cita' ) ) {
-		$lines = array_filter( preg_split( '/\r\n|\r|\n/', $opts['options'] ), function ( $l ) {
-			return 0 !== strpos( trim( $l ), '📅 Reservar una cita|' );
-		} );
-		$new             = "📅 Reservar una cita|#cita\n💻 Consulta virtual (videollamada)|#virtual\n🩺 ¿Qué especialidad necesito?|#sintomas\n🧪 Preparación para exámenes|#examenes";
-		$opts['options'] = $new . "\n" . implode( "\n", $lines );
+	if ( is_array( $opts ) ) {
+		// v2: nuevas acciones del menú.
+		if ( $db < 2 && ! empty( $opts['options'] ) && false === strpos( $opts['options'], '#cita' ) ) {
+			$lines = array_filter( preg_split( '/\r\n|\r|\n/', $opts['options'] ), function ( $l ) {
+				return 0 !== strpos( trim( $l ), '📅 Reservar una cita|' );
+			} );
+			$new             = "📅 Reservar una cita|#cita\n💻 Consulta virtual (videollamada)|#virtual\n🩺 ¿Qué especialidad necesito?|#sintomas\n🧪 Preparación para exámenes|#examenes";
+			$opts['options'] = $new . "\n" . implode( "\n", $lines );
+		}
+		// v3: saludo según la hora.
+		if ( $db < 3 && ! empty( $opts['greeting'] ) && false === strpos( $opts['greeting'], '{saludo}' ) && 0 === strpos( $opts['greeting'], '¡Hola!' ) ) {
+			$opts['greeting'] = '{saludo}' . substr( $opts['greeting'], strlen( '¡Hola!' ) );
+		}
 		update_option( SERCON_WA_OPTION, $opts );
 	}
 	update_option( 'sercon_wa_db', SERCON_WA_DB );
@@ -115,3 +138,4 @@ add_action( 'plugins_loaded', function () {
 require_once SERCON_WA_DIR . 'includes/icons.php';
 require_once SERCON_WA_DIR . 'includes/admin.php';
 require_once SERCON_WA_DIR . 'includes/frontend.php';
+require_once SERCON_WA_DIR . 'includes/activity.php';

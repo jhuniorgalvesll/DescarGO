@@ -1,4 +1,4 @@
-/* Sercon WhatsApp Clínica v2.0.0 */
+/* Sercon WhatsApp Clínica v2.1.0 */
 (function () {
 	'use strict';
 
@@ -52,6 +52,18 @@
 		store('serconWA_sent', '1');
 		var w = window.open(url, '_blank');
 		if (w) { w.opener = null; } else { location.href = url; }
+	}
+
+
+	function logActivity(type, spec) {
+		if (!cfg.activity || !cfg.ajax) { return; }
+		try {
+			var fd = new FormData();
+			fd.append('action', 'sercon_wa_log');
+			fd.append('type', type);
+			fd.append('spec', spec);
+			if (navigator.sendBeacon) { navigator.sendBeacon(cfg.ajax, fd); } else { fetch(cfg.ajax, { method: 'POST', body: fd, keepalive: true }); }
+		} catch (e) { /* noop */ }
 	}
 
 	/* ---------- Panel ---------- */
@@ -164,6 +176,7 @@
 			];
 			if (note) { lines.push('💬 *Comentario:* ' + note); }
 			lines.push('', '✅ Acepto la Política de Privacidad (Ley N.° 29733).');
+			logActivity(virtual ? 'virtual' : 'cita', spec.value);
 			send(lines.join('\n'), (virtual ? 'videoconsulta: ' : 'cita: ') + spec.value);
 		});
 	}
@@ -341,6 +354,136 @@
 			if (t - lastT > 350 || y > lastY) { lastY = y; lastT = t; }
 		}, { passive: true });
 	}
+
+
+	/* ---------- Saludo según la hora ---------- */
+	(function () {
+		var h = new Date().getHours();
+		var txt = (h >= 5 && h < 12) ? '¡Buenos días! ☀️' : (h >= 12 && h < 19) ? '¡Buenas tardes! 🌤️' : '¡Buenas noches! 🌙';
+		$$('.swa-saludo').forEach(function (n) { n.textContent = txt; });
+	})();
+
+	/* ---------- Opiniones de Google (rotación) ---------- */
+	(function () {
+		var quotes = $$('.swa-quote');
+		if (quotes.length < 2) { return; }
+		var i = 0;
+		setInterval(function () {
+			if (!root.classList.contains('is-active')) { return; }
+			quotes[i].classList.remove('is-on');
+			i = (i + 1) % quotes.length;
+			quotes[i].classList.add('is-on');
+		}, 5000);
+	})();
+
+	/* ---------- Sacudida por inactividad ---------- */
+	(function () {
+		if (!cfg.nudge) { return; }
+		var count = 0, timer;
+		var wait = Math.max(10, parseInt(cfg.nudgeDelay, 10) || 25) * 1000;
+		function schedule() {
+			clearTimeout(timer);
+			if (count >= 3) { return; }
+			timer = setTimeout(nudge, wait);
+		}
+		function nudge() {
+			if (root.classList.contains('is-active') || (exitEl && !exitEl.hidden) || document.hidden) { return schedule(); }
+			count++;
+			root.classList.remove('is-nudge');
+			void root.offsetWidth; // reinicia la animación
+			root.classList.add('is-nudge');
+			setTimeout(function () { root.classList.remove('is-nudge'); }, 1600);
+			schedule();
+		}
+		['mousemove', 'scroll', 'keydown', 'touchstart', 'click'].forEach(function (ev) {
+			window.addEventListener(ev, schedule, { passive: true });
+		});
+		schedule();
+	})();
+
+	/* ---------- Avisos de actividad real (anónimos) ---------- */
+	function agoText(min) {
+		if (min < 60) { return 'hace ' + min + ' min'; }
+		var h = Math.round(min / 60);
+		if (h < 24) { return 'hace ' + h + (h === 1 ? ' hora' : ' horas'); }
+		var d = Math.round(h / 24);
+		return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+	}
+
+	(function () {
+		if (!cfg.activity || !cfg.ajax || !window.fetch) { return; }
+		if (store('serconWA_toastOff')) { return; }
+		var shown = parseInt(store('serconWA_toasts') || '0', 10);
+		if (shown >= 3) { return; }
+		var queue = [], toast, hideT;
+
+		function build(item) {
+			var t = el('div', 'swa-toast');
+			t.setAttribute('role', 'status');
+			var ic = el('span', 'swa-toast-ic', item.icon);
+			var tx = el('div', 'swa-toast-tx');
+			var main = el('span', 'swa-toast-main');
+			item.parts.forEach(function (p) { main.appendChild(p.b ? el('b', '', p.t) : document.createTextNode(p.t)); });
+			tx.appendChild(main);
+			if (item.sub) { tx.appendChild(el('small', '', item.sub)); }
+			var x = el('button', 'swa-toast-x');
+			x.type = 'button';
+			x.setAttribute('aria-label', 'Cerrar aviso');
+			x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+			x.addEventListener('click', function (e) { e.stopPropagation(); hide(); store('serconWA_toastOff', '1'); queue = []; });
+			t.appendChild(ic);
+			t.appendChild(tx);
+			t.appendChild(x);
+			t.addEventListener('click', function () { hide(); openCita({ mode: 'presencial' }); });
+			return t;
+		}
+
+		function hide() {
+			if (!toast) { return; }
+			var t = toast;
+			toast = null;
+			t.classList.remove('is-on');
+			setTimeout(function () { t.remove(); }, 400);
+		}
+
+		function next() {
+			if (!queue.length || shown >= 3) { return; }
+			if (root.classList.contains('is-active') || (exitEl && !exitEl.hidden) || document.hidden) {
+				setTimeout(next, 8000);
+				return;
+			}
+			toast = build(queue.shift());
+			root.appendChild(toast);
+			requestAnimationFrame(function () { requestAnimationFrame(function () { if (toast) { toast.classList.add('is-on'); } }); });
+			shown++;
+			store('serconWA_toasts', String(shown));
+			track('whatsapp_activity_shown', '');
+			clearTimeout(hideT);
+			hideT = setTimeout(function () { hide(); setTimeout(next, 18000); }, 6500);
+		}
+
+		launch.addEventListener('click', hide);
+
+		setTimeout(function () {
+			fetch(cfg.ajax + '?action=sercon_wa_activity', { credentials: 'same-origin' })
+				.then(function (r) { return r.json(); })
+				.then(function (res) {
+					if (!res || !res.success) { return; }
+					var d = res.data || {};
+					(d.events || []).slice(0, 3).forEach(function (e) {
+						var virtual = e.type === 'virtual';
+						var parts = [{ t: 'Alguien solicitó ' + (virtual ? 'una videoconsulta' : 'una cita') + (e.spec ? (virtual ? ' de ' : ' en ') : '') }];
+						if (e.spec) { parts.push({ t: e.spec, b: true }); }
+						queue.push({ icon: virtual ? '💻' : '🗓️', parts: parts, sub: agoText(e.ago) + ' · por WhatsApp' });
+					});
+					if (d.week) {
+						queue.splice(1, 0, { icon: '🔥', parts: [{ t: d.week + ' personas', b: true }, { t: ' solicitaron su cita esta semana' }], sub: 'Reserva la tuya en 1 minuto' });
+					}
+					setTimeout(next, 4000);
+				})
+				.catch(function () { /* noop */ });
+		}, 4000);
+	})();
 
 	/* ---------- Saludo automático (una vez por sesión) ---------- */
 	if (store('serconWA_seen')) {

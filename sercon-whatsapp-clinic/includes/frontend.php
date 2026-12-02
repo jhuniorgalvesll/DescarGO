@@ -84,6 +84,10 @@ add_action( 'wp_enqueue_scripts', function () {
 		'isOpen'      => sercon_wa_is_open( $o ) ? 1 : 0,
 		'exit'        => (int) $o['exit_enabled'],
 		'emergency'   => $o['emergency_phone'],
+		'ajax'        => admin_url( 'admin-ajax.php' ),
+		'activity'    => (int) $o['activity_enabled'],
+		'nudge'       => (int) $o['nudge_enabled'],
+		'nudgeDelay'  => (int) $o['nudge_delay'],
 	) );
 } );
 
@@ -136,11 +140,37 @@ add_action( 'wp_footer', function () {
 				<section class="swa-view swa-view--home" data-view="home">
 					<div class="swa-typing" aria-hidden="true"><span></span><span></span><span></span></div>
 					<div class="swa-msg">
-						<?php echo nl2br( esc_html( $o['greeting'] ) ); ?>
+						<?php echo str_replace( '{saludo}', '<span class="swa-saludo">¡Hola!</span>', nl2br( esc_html( $o['greeting'] ) ) ); // phpcs:ignore ?>
 						<time><?php echo esc_html( wp_date( 'H:i' ) ); ?></time>
 					</div>
 					<?php if ( ! $open && $o['offline_note'] ) : ?>
 						<div class="swa-msg swa-msg--note"><?php echo esc_html( $o['offline_note'] ); ?></div>
+					<?php endif; ?>
+					<?php if ( $o['rating'] ) : ?>
+						<?php $reviews = sercon_wa_lines( $o['reviews'], 3 ); ?>
+						<div class="swa-reviews">
+							<div class="swa-rating">
+								<span class="swa-g" aria-hidden="true"><?php echo sercon_wa_icon_google(); // phpcs:ignore ?></span>
+								<strong><?php echo esc_html( number_format_i18n( (float) $o['rating'], 1 ) ); ?></strong>
+								<span class="swa-stars" style="--r:<?php echo esc_attr( (float) $o['rating'] ); ?>" aria-label="<?php echo esc_attr( $o['rating'] . ' de 5 estrellas' ); ?>"></span>
+								<?php if ( '' !== $o['rating_count'] ) : ?>
+									<span class="swa-rcount"><?php echo esc_html( number_format_i18n( (int) $o['rating_count'] ) ); ?> opiniones</span>
+								<?php endif; ?>
+							</div>
+							<?php if ( $reviews ) : ?>
+								<div class="swa-quotes">
+									<?php foreach ( $reviews as $i => $rv ) : ?>
+										<blockquote class="swa-quote<?php echo 0 === $i ? ' is-on' : ''; ?>">
+											<p>“<?php echo esc_html( isset( $rv[1] ) ? $rv[1] : '' ); ?>”</p>
+											<cite><?php echo esc_html( str_repeat( '★', max( 1, min( 5, isset( $rv[2] ) ? (int) $rv[2] : 5 ) ) ) ); ?> · <?php echo esc_html( $rv[0] ); ?></cite>
+										</blockquote>
+									<?php endforeach; ?>
+								</div>
+							<?php endif; ?>
+							<?php if ( $o['reviews_url'] ) : ?>
+								<a class="swa-rlink" href="<?php echo esc_url( $o['reviews_url'] ); ?>" target="_blank" rel="noopener">Ver opiniones en Google ›</a>
+							<?php endif; ?>
+						</div>
 					<?php endif; ?>
 					<?php if ( $items ) : ?>
 						<div class="swa-options">

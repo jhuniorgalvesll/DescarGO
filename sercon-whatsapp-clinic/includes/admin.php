@@ -32,7 +32,7 @@ function sercon_wa_sanitize( $in ) {
 	$out = array();
 	$in  = is_array( $in ) ? $in : array();
 
-	foreach ( array( 'enabled', 'auto_open', 'hours_enabled', 'show_mobile', 'show_desktop', 'track_events', 'virtual_enabled', 'exit_enabled' ) as $k ) {
+	foreach ( array( 'enabled', 'auto_open', 'hours_enabled', 'show_mobile', 'show_desktop', 'track_events', 'virtual_enabled', 'exit_enabled', 'activity_enabled', 'nudge_enabled' ) as $k ) {
 		$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 	}
 
@@ -53,6 +53,16 @@ function sercon_wa_sanitize( $in ) {
 	$out['color_primary'] = sanitize_hex_color( isset( $in['color_primary'] ) ? $in['color_primary'] : '' ) ?: $d['color_primary'];
 	$out['color_accent']  = sanitize_hex_color( isset( $in['color_accent'] ) ? $in['color_accent'] : '' ) ?: $d['color_accent'];
 	$out['delay']         = max( 0, min( 120, absint( isset( $in['delay'] ) ? $in['delay'] : $d['delay'] ) ) );
+
+	$out['activity_hours']    = max( 1, min( 168, absint( isset( $in['activity_hours'] ) ? $in['activity_hours'] : $d['activity_hours'] ) ) );
+	$out['activity_min_week'] = max( 1, min( 1000, absint( isset( $in['activity_min_week'] ) ? $in['activity_min_week'] : $d['activity_min_week'] ) ) );
+	$out['nudge_delay']       = max( 10, min( 120, absint( isset( $in['nudge_delay'] ) ? $in['nudge_delay'] : $d['nudge_delay'] ) ) );
+
+	$rating              = isset( $in['rating'] ) ? str_replace( ',', '.', trim( $in['rating'] ) ) : '';
+	$out['rating']       = ( is_numeric( $rating ) && $rating >= 1 && $rating <= 5 ) ? (string) round( (float) $rating, 1 ) : '';
+	$out['rating_count'] = ( isset( $in['rating_count'] ) && '' !== trim( $in['rating_count'] ) ) ? (string) absint( $in['rating_count'] ) : '';
+	$out['reviews_url']  = esc_url_raw( isset( $in['reviews_url'] ) ? $in['reviews_url'] : '' );
+	$out['reviews']      = sanitize_textarea_field( isset( $in['reviews'] ) ? $in['reviews'] : '' );
 
 	foreach ( array( 'hours_start', 'hours_end' ) as $k ) {
 		$v         = isset( $in[ $k ] ) ? $in[ $k ] : '';
@@ -123,7 +133,7 @@ function sercon_wa_settings_page() {
 			<h2 class="title">Mensajes y menú</h2>
 			<table class="form-table" role="presentation">
 				<?php
-				sercon_wa_row( 'Saludo automático', sercon_wa_area( $o, 'greeting', 3 ) );
+				sercon_wa_row( 'Saludo automático', sercon_wa_area( $o, 'greeting', 3 ), 'Usa <code>{saludo}</code> para mostrar automáticamente “¡Buenos días! ☀️”, “¡Buenas tardes! 🌤️” o “¡Buenas noches! 🌙” según la hora del visitante.' );
 				sercon_wa_row( 'Mensaje por defecto', sercon_wa_text( $o, 'default_msg', 'text', 'large-text' ), 'Se usa si el paciente envía el campo vacío. Variables: <code>{page}</code> título de la página, <code>{url}</code> enlace.' );
 				sercon_wa_row( 'Opciones del menú', sercon_wa_area( $o, 'options', 8, 'large-text code' ), 'Una por línea: <code>Texto del botón|Mensaje</code>.<br>Acciones especiales en lugar del mensaje: <code>#cita</code> formulario de cita, <code>#virtual</code> videoconsulta, <code>#sintomas</code> orientación por síntomas, <code>#examenes</code> preparación para exámenes.<br>Las líneas con “Emergencia” se resaltan en rojo.' );
 				sercon_wa_row( 'Abrir saludo automáticamente', sercon_wa_check( $o, 'auto_open', 'Después de' ) . ' <input type="number" min="0" max="120" style="width:70px" name="' . sercon_wa_f_name( 'delay' ) . '" value="' . esc_attr( $o['delay'] ) . '"> segundos (una vez por sesión)' );
@@ -167,6 +177,32 @@ function sercon_wa_settings_page() {
 				sercon_wa_row( 'Texto', sercon_wa_area( $o, 'exit_text', 2 ) );
 				sercon_wa_row( 'Texto del botón', sercon_wa_text( $o, 'exit_button' ) );
 				?>
+			</table>
+
+			<h2 class="title">🔔 Avisos de actividad</h2>
+			<table class="form-table" role="presentation">
+				<?php
+				$act  = get_option( 'sercon_wa_activity', array() );
+				$act  = is_array( $act ) ? $act : array();
+				$week = count( array_filter( $act, function ( $e ) { return $e['t'] >= time() - 7 * DAY_IN_SECONDS; } ) );
+				sercon_wa_row( 'Activar', sercon_wa_check( $o, 'activity_enabled', 'Mostrar avisos como “🗓️ Alguien solicitó una cita en Pediatría · hace 12 min”' ), 'Solo se muestran <strong>solicitudes reales</strong> enviadas desde el formulario de cita, de forma <strong>anónima</strong>. Se guarda únicamente el tipo, la especialidad y la hora (sin nombres, teléfonos, síntomas ni IP). Solicitudes registradas en los últimos 7 días: <strong>' . (int) $week . '</strong>.' );
+				sercon_wa_row( 'Mostrar solicitudes de las últimas', '<input type="number" min="1" max="168" style="width:80px" name="' . sercon_wa_f_name( 'activity_hours' ) . '" value="' . esc_attr( $o['activity_hours'] ) . '"> horas' );
+				sercon_wa_row( 'Total semanal', 'Mostrar “🔥 N personas solicitaron su cita esta semana” a partir de <input type="number" min="1" max="1000" style="width:80px" name="' . sercon_wa_f_name( 'activity_min_week' ) . '" value="' . esc_attr( $o['activity_min_week'] ) . '"> solicitudes' );
+				?>
+			</table>
+
+			<h2 class="title">⭐ Opiniones de Google</h2>
+			<table class="form-table" role="presentation">
+				<?php
+				sercon_wa_row( 'Calificación', '<input type="text" style="width:80px" placeholder="4.8" name="' . sercon_wa_f_name( 'rating' ) . '" value="' . esc_attr( $o['rating'] ) . '"> de 5 &nbsp; · &nbsp; <input type="number" min="0" style="width:100px" placeholder="320" name="' . sercon_wa_f_name( 'rating_count' ) . '" value="' . esc_attr( $o['rating_count'] ) . '"> opiniones', 'Copia los valores <strong>reales</strong> del perfil de Google de la clínica. Si se deja vacío, no se muestra.' );
+				sercon_wa_row( 'Enlace a las opiniones', sercon_wa_text( $o, 'reviews_url', 'url', 'large-text' ), 'Enlace del perfil de Google Maps / Google Business de la clínica.' );
+				sercon_wa_row( 'Opiniones destacadas', sercon_wa_area( $o, 'reviews', 5, 'large-text code' ), 'Una por línea: <code>Nombre|Comentario|Estrellas</code>. Ej: <code>María G.|Excelente atención en pediatría, muy rápidos.|5</code>.<br>Copia solo opiniones <strong>reales y públicas</strong> de Google. Rotan dentro del chat.' );
+				?>
+			</table>
+
+			<h2 class="title">👋 Llamar la atención</h2>
+			<table class="form-table" role="presentation">
+				<?php sercon_wa_row( 'Sacudida del botón', sercon_wa_check( $o, 'nudge_enabled', 'Sacudir suavemente el botón si el visitante no interactúa durante' ) . ' <input type="number" min="10" max="120" style="width:70px" name="' . sercon_wa_f_name( 'nudge_delay' ) . '" value="' . esc_attr( $o['nudge_delay'] ) . '"> segundos', 'Máximo 3 veces por página.' ); ?>
 			</table>
 
 			<h2 class="title">Horario de atención</h2>
