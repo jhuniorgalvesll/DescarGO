@@ -1,6 +1,11 @@
 """Novedades de cada versión (se muestran en la app y en GitHub Releases)."""
 
 CHANGELOG: list[tuple[str, list[str]]] = [
+    ("1.6.4", [
+        "🔗 Las actualizaciones ahora apuntan al repositorio correcto en GitHub.",
+        "📥 Si Windows bloquea la instalación automática (por ser una app sin firma), en "
+        "«Actualizaciones» hay un enlace para descargar e instalar la nueva versión a mano.",
+    ]),
     ("1.6.3", [
         "🔔 El aviso de actualización ya no se abre a cada rato: la ventana «Actualización "
         "disponible» aparece una sola vez por versión. El recordatorio discreto (la franja y el "

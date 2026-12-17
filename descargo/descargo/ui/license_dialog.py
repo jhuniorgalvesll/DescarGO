@@ -375,7 +375,7 @@ class LicenseGeneratorDialog(QDialog):
         box.setText("Se guardó <b>revocaciones.json</b>.")
         box.setInformativeText(
             "Para que las anulaciones lleguen a tus clientes, sube este archivo a tu repositorio "
-            "de GitHub (jhuniorgalvesll/plugin), en la raíz, con el nombre <b>revocaciones.json</b>.\n\n"
+            "de GitHub (jhuniorgalvesll/DescarGO), en la raíz, con el nombre <b>revocaciones.json</b>.\n\n"
             "Mientras no lo subas, los cambios solo valen en tu computador.")
         openf = box.addButton("📂 Abrir carpeta", QMessageBox.AcceptRole)
         box.addButton("Entendido", QMessageBox.RejectRole)

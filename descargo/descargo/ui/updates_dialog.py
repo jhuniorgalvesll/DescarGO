@@ -148,6 +148,15 @@ class UpdatesDialog(QDialog):
         self.cb_app = QCheckBox("Avisarme cuando haya una versión nueva")
         self.cb_app.setChecked(settings.check_app_updates)
         app_box.lay.addWidget(self.cb_app)
+        manual = QLabel(
+            "¿La actualización automática no se instala? Windows puede bloquearla por ser una app "
+            f'sin firma. <a href="{updater.RELEASES_PAGE}">Descárgala manualmente desde GitHub</a> '
+            "y ejecútala (si Windows avisa: «Más información» → «Ejecutar de todas formas»).")
+        manual.setWordWrap(True)
+        manual.setTextFormat(Qt.RichText)
+        manual.setOpenExternalLinks(True)
+        manual.setProperty("muted", True)
+        app_box.lay.addWidget(manual)
         root.addWidget(app_box)
 
         # --- Motor ----------------------------------------------------------
