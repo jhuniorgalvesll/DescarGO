@@ -51,6 +51,8 @@ class Settings:
     last_app_check: str = ""
     skipped_app_version: str = ""
     last_seen_version: str = ""
+    # Versión por la que ya se mostró la ventana de aviso (para no repetirla en cada inicio).
+    prompted_app_version: str = ""
     # Reinicio único del modo rápido en 1.6.1: así vuelve a preguntar la calidad.
     quick_mode_reset_161: bool = False
 

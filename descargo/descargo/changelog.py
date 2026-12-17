@@ -1,6 +1,12 @@
 """Novedades de cada versión (se muestran en la app y en GitHub Releases)."""
 
 CHANGELOG: list[tuple[str, list[str]]] = [
+    ("1.6.3", [
+        "🔔 El aviso de actualización ya no se abre a cada rato: la ventana «Actualización "
+        "disponible» aparece una sola vez por versión. El recordatorio discreto (la franja y el "
+        "punto en «Actualizaciones») queda por si quieres actualizar luego.",
+        "🔁 Evita descargar la actualización dos veces si ya está en curso.",
+    ]),
     ("1.6.2", [
         "📐 Ventanas adaptables a cualquier pantalla (laptop chico, grande, tablet): en la "
         "ventana de opciones el botón «Descargar» y «Cancelar» quedan siempre fijos abajo, a la "

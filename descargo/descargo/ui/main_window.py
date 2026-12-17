@@ -732,24 +732,34 @@ class MainWindow(QMainWindow):
         if not self.app_update:
             self.open_updates()
             return
+        if getattr(self, "_updating", False):  # ya hay una actualización en curso
+            return
+        self._updating = True
+        self.banner.hide()  # evita disparar una segunda descarga desde la franja
         dialog = UpdatesDialog(self.settings, self, known_update=self.app_update)
         QTimer.singleShot(200, dialog.install_app)
         dialog.exec()
+        self._updating = False
+        if self.app_update and self.settings.prompted_app_version:
+            self.banner.show()  # si no se instaló, deja volver a intentarlo
 
     def _app_update_found(self, update) -> None:
         self.settings.last_app_check = date.today().isoformat()
         self.settings.save()
         if not update or update.version == self.settings.skipped_app_version:
             return
-        already_seen = self.app_update is not None and self.app_update.version == update.version
         self.app_update = update
-        if already_seen:  # revisión periódica: no repetir la ventana por la misma versión
-            return
+        # El recordatorio discreto (franja + punto) se muestra siempre.
         self.banner_text.setText(
             f"🎉 <b>¡Nueva versión {update.version} de {APP_NAME} disponible!</b>  "
             f"Tienes la {APP_VERSION}.")
         self.banner.show()
         self.nav_updates.setText("🔄   Actualizaciones  ●")
+        # La ventana que interrumpe se abre UNA sola vez por versión, no en cada inicio.
+        if self.settings.prompted_app_version == update.version:
+            return
+        self.settings.prompted_app_version = update.version
+        self.settings.save()
         self.notify("🎉 Nueva versión disponible", f"{APP_NAME} {update.version} ya está lista para instalar.")
         self._ask_update(update)
 
