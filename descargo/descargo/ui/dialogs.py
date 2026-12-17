@@ -15,7 +15,7 @@ from ..config import COOKIE_BROWSERS, Settings
 from ..core.security import detect_antivirus
 from ..utils import find_ffmpeg_dir
 from .theme import THEMES, build_stylesheet
-from .widgets import brand_label, logo_pixmap
+from .widgets import brand_label, fit_to_screen, logo_pixmap
 
 
 def _wrap(text: str, muted: bool = False) -> QLabel:
@@ -179,7 +179,7 @@ class TermsDialog(QDialog):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setWindowTitle(f"Bienvenido a {APP_NAME}")
-        self.setFixedSize(560, 520)
+        fit_to_screen(self, 560, 520, min_w=360, min_h=420)
         root = QVBoxLayout(self)
         root.setContentsMargins(24, 22, 24, 20)
         root.setSpacing(12)

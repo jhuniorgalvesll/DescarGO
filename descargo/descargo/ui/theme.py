@@ -84,6 +84,8 @@ QFrame#ItemCard {{
 QFrame#NoticeCard {{
     background: rgba(79,124,255,0.10); border: 1px solid rgba(79,124,255,0.35); border-radius: 10px;
 }}
+QScrollArea#DialogScroll {{ background: {BG}; }}
+QFrame#DialogActionBar {{ background: {SURFACE}; border-top: 1px solid {BORDER}; }}
 QFrame#YapeCard {{
     background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {YAPE}, stop:1 #9B3DB8);
     border-radius: 16px;

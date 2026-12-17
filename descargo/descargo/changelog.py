@@ -1,6 +1,12 @@
 """Novedades de cada versión (se muestran en la app y en GitHub Releases)."""
 
 CHANGELOG: list[tuple[str, list[str]]] = [
+    ("1.6.2", [
+        "📐 Ventanas adaptables a cualquier pantalla (laptop chico, grande, tablet): en la "
+        "ventana de opciones el botón «Descargar» y «Cancelar» quedan siempre fijos abajo, a la "
+        "vista, y el contenido se desplaza si la pantalla es corta.",
+        "👑 El panel de administrador y otras ventanas también se ajustan al alto de la pantalla.",
+    ]),
     ("1.6.1", [
         "🎚️ Vuelve a preguntarte la calidad antes de descargar (1080p, 2K, 4K, 8K…). "
         "El «modo rápido» quedó apagado.",

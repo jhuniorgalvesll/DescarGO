@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, QUrl, Signal
-from PySide6.QtGui import QIcon, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import QGuiApplication, QIcon, QPainter, QPainterPath, QPixmap
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton,
@@ -84,6 +84,20 @@ def load_thumbnail(url: str, label: QLabel) -> None:
         reply.deleteLater()
 
     reply.finished.connect(done)
+
+
+def fit_to_screen(dialog, pref_w: int, pref_h: int, min_w: int = 360, min_h: int = 420) -> None:
+    """Hace que una ventana nunca sea más grande que la pantalla (laptop chico, tablet…)."""
+    screen = dialog.screen() or QGuiApplication.primaryScreen()
+    avail = screen.availableGeometry() if screen else None
+    if avail is not None:
+        max_w = max(min_w, avail.width() - 60)
+        max_h = max(min_h, avail.height() - 80)
+        dialog.setMinimumSize(min(min_w, max_w), min(min_h, max_h))
+        dialog.resize(min(pref_w, max_w), min(pref_h, max_h))
+    else:
+        dialog.setMinimumSize(min_w, min_h)
+        dialog.resize(pref_w, pref_h)
 
 
 def repolish(widget: QWidget) -> None:

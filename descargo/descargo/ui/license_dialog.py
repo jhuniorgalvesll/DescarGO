@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog,
 from .. import APP_NAME, AUTHOR_HANDLE, AUTHOR_INSTAGRAM, YAPE_NUMBER_DISPLAY
 from ..core.licensing import (STANDARD_MAX_KBPS, STANDARD_MAX_RES, LicenseError, LicenseManager, _new_license_id, add_months, summarize_clients,
                               create_license, machine_code)
+from .widgets import fit_to_screen
 
 
 def _label(text: str, muted: bool = False) -> QLabel:
@@ -205,7 +206,7 @@ class LicenseGeneratorDialog(QDialog):
         self.manager = manager
         self.private_key = manager.private_key() or ""
         self.setWindowTitle("Panel de administrador — DescarGO")
-        self.setMinimumSize(800, 720)
+        fit_to_screen(self, 820, 720, min_w=380, min_h=440)
         root = QVBoxLayout(self)
         root.setContentsMargins(24, 22, 24, 20)
         root.setSpacing(12)

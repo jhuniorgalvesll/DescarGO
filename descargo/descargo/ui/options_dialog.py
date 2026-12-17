@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QUrl, Qt
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QGuiApplication, QPixmap
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QFileDialog,
                                QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
@@ -46,17 +46,30 @@ class OptionsDialog(QDialog):
         self.want_playlist = False
         self.want_license = False
         self.setWindowTitle("Opciones de descarga — DescarGO")
-        self.setMinimumWidth(640)
-        self.resize(700, 860 if not info.is_playlist else 900)
         self._net = QNetworkAccessManager(self)
         last = settings.last_choice or {}
 
+        # Se adapta a cualquier pantalla: el contenido se desplaza y los botones
+        # «Cancelar / Descargar» quedan siempre fijos abajo, a la vista.
         root = QVBoxLayout(self)
-        root.setContentsMargins(22, 20, 22, 18)
-        root.setSpacing(14)
-        root.addWidget(self._header())
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        scroll = QScrollArea()
+        scroll.setObjectName("DialogScroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        body = QWidget()
+        content = QVBoxLayout(body)
+        content.setContentsMargins(22, 20, 22, 14)
+        content.setSpacing(14)
+        scroll.setWidget(body)
+        root.addWidget(scroll, 1)
+
+        content.addWidget(self._header())
         if not premium:
-            root.addWidget(self._plan_notice())
+            content.addWidget(self._plan_notice())
 
         # Video / Audio
         kind_row = QHBoxLayout()
@@ -69,12 +82,12 @@ class OptionsDialog(QDialog):
         self._kind_group = QButtonGroup(self)
         self._kind_group.addButton(self.rb_video)
         self._kind_group.addButton(self.rb_audio)
-        root.addLayout(kind_row)
+        content.addLayout(kind_row)
 
         self.stack = QStackedWidget()
         self.stack.addWidget(self._video_page(last))
         self.stack.addWidget(self._audio_page(last))
-        root.addWidget(self.stack, 1)
+        content.addWidget(self.stack, 1)
 
         if info.playlist_url:
             notice = QFrame()
@@ -82,23 +95,28 @@ class OptionsDialog(QDialog):
             n_row = QHBoxLayout(notice)
             n_row.setContentsMargins(14, 8, 8, 8)
             n_text = QLabel("📃  Este video es parte de una lista de reproducción.")
+            n_text.setWordWrap(True)
             n_row.addWidget(n_text, 1)
             n_btn = QPushButton("Descargar la lista completa…")
             n_btn.setObjectName("Small")
             n_btn.clicked.connect(self._choose_playlist)
             n_row.addWidget(n_btn)
-            root.addWidget(notice)
+            content.addWidget(notice)
 
         if info.is_playlist:
-            root.addWidget(self._playlist_box())
+            content.addWidget(self._playlist_box())
 
-        root.addLayout(self._destination_row())
+        content.addLayout(self._destination_row())
 
         self.cb_remember = QCheckBox("Recordar mi elección (modo rápido: descargar con un clic)")
         self.cb_remember.setChecked(settings.quick_mode)
-        root.addWidget(self.cb_remember)
+        content.addWidget(self.cb_remember)
 
-        buttons = QHBoxLayout()
+        # Barra de acciones fija (fuera del scroll): siempre visible.
+        bar = QFrame()
+        bar.setObjectName("DialogActionBar")
+        buttons = QHBoxLayout(bar)
+        buttons.setContentsMargins(22, 12, 22, 14)
         buttons.addStretch(1)
         cancel = QPushButton("Cancelar")
         cancel.clicked.connect(self.reject)
@@ -108,7 +126,9 @@ class OptionsDialog(QDialog):
         self.btn_ok.clicked.connect(self._accept)
         buttons.addWidget(cancel)
         buttons.addWidget(self.btn_ok)
-        root.addLayout(buttons)
+        root.addWidget(bar)
+
+        self._apply_responsive_size()
 
         self.rb_video.toggled.connect(lambda on: self.stack.setCurrentIndex(0 if on else 1))
         if last.get("kind") == "audio":
@@ -116,6 +136,23 @@ class OptionsDialog(QDialog):
             self.stack.setCurrentIndex(1)
         else:
             self.rb_video.setChecked(True)
+
+    def _apply_responsive_size(self) -> None:
+        """Ajusta la ventana a la pantalla: nunca más alta ni más ancha que el monitor."""
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        avail = screen.availableGeometry() if screen else None
+        preferred_w = 700
+        preferred_h = 880 if self.info.is_playlist else 820
+        if avail is not None:
+            # deja un margen para la barra de tareas y los bordes de la ventana
+            max_w = max(360, avail.width() - 60)
+            max_h = max(420, avail.height() - 80)
+            w, h = min(preferred_w, max_w), min(preferred_h, max_h)
+            self.setMinimumSize(min(360, max_w), min(440, max_h))
+        else:
+            w, h = preferred_w, preferred_h
+            self.setMinimumSize(360, 440)
+        self.resize(w, h)
 
     # -- secciones -----------------------------------------------------------
     def _header(self) -> QWidget:
@@ -195,7 +232,7 @@ class OptionsDialog(QDialog):
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setMinimumHeight(250 if not self.info.is_playlist else 150)
+        scroll.setMinimumHeight(170 if not self.info.is_playlist else 130)
         holder = QWidget()
         grid = QVBoxLayout(holder)
         grid.setContentsMargins(0, 0, 6, 0)
