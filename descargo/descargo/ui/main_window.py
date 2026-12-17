@@ -29,7 +29,7 @@ from .options_dialog import OptionsDialog
 from ..core.licensing import STANDARD_MAX_KBPS, STANDARD_MAX_RES, LicenseManager
 from .license_dialog import LicenseDialog, LicenseGeneratorDialog
 from .updates_dialog import UpdatesDialog, check_and_install_engine
-from .widgets import AnalyzingItem, DownloadItem, app_icon, brand_label, logo_pixmap
+from .widgets import AnalyzingItem, DownloadItem, app_icon, brand_label, fit_to_screen, logo_pixmap
 from .workers import AnalyzeWorker, DownloadWorker, TaskWorker
 
 def _warm_up_engine() -> None:
@@ -51,8 +51,7 @@ class MainWindow(QMainWindow):
         self.library = library
         self.licenses = LicenseManager()
         self.setWindowTitle(f"{APP_NAME} — {APP_TAGLINE}")
-        self.resize(1040, 720)
-        self.setMinimumSize(820, 560)
+        fit_to_screen(self, 1040, 720, min_w=760, min_h=520)  # se adapta a cualquier pantalla
 
         self.download_pool = QThreadPool(self)
         self.download_pool.setMaxThreadCount(settings.max_concurrent)
